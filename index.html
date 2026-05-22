@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Settle — iOS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  /* Reset for icons embedded via <i class="ic"> */
+  i.ic{display:inline-flex;align-items:center;justify-content:center;width:1em;height:1em;line-height:1;font-style:normal;flex-shrink:0}
+  i.ic svg{width:100%;height:100%;display:block;stroke:currentColor;color:inherit}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════ PROTO NAV ════════════════════════ -->
+<div class="proto-nav">
+  <div class="proto-inner">
+    <div class="proto-group">
+      <span class="proto-label">Onboarding</span>
+      <button class="flow-btn active" data-target="s-splash">Splash</button>
+      <button class="flow-btn" data-target="s-signup">Sign up</button>
+      <button class="flow-btn" data-target="s-otp">Verify</button>
+    </div>
+    <div class="proto-divider"></div>
+    <div class="proto-group">
+      <span class="proto-label">Home (Maya)</span>
+      <button class="flow-btn" data-target="s-home">Home</button>
+      <button class="flow-btn" data-target="s-home-empty">Empty home</button>
+      <button class="flow-btn" data-target="s-notifications">Activity</button>
+      <button class="flow-btn" data-target="s-profile">Profile</button>
+      <button class="flow-btn" data-target="s-offline">Offline</button>
+    </div>
+    <div class="proto-divider"></div>
+    <div class="proto-group">
+      <span class="proto-label">Expense</span>
+      <button class="flow-btn" data-target="s-expense-detail">Alex owes Maya</button>
+      <button class="flow-btn" data-target="s-reminder-sent">Reminder sent</button>
+      <button class="flow-btn" data-target="s-edit-expense">Edit expense</button>
+      <button class="flow-btn" data-target="s-friend-alex">Alex's profile</button>
+    </div>
+    <div class="proto-divider"></div>
+    <div class="proto-group">
+      <span class="proto-label">Add expense</span>
+      <button class="flow-btn" data-target="s-add-amount">1 · Amount</button>
+      <button class="flow-btn" data-target="s-add-details">2 · Details</button>
+      <button class="flow-btn" data-target="s-add-split">3 · Split</button>
+      <button class="flow-btn" data-target="s-add-review">4 · Review</button>
+      <button class="flow-btn" data-target="s-add-success">5 · Saved ✓</button>
+    </div>
+    <div class="proto-divider"></div>
+    <div class="proto-group">
+      <span class="proto-label">Groups</span>
+      <button class="flow-btn" data-target="s-groups-empty">Empty</button>
+      <button class="flow-btn" data-target="s-groups-list">All groups</button>
+      <button class="flow-btn" data-target="s-new-group">New</button>
+      <button class="flow-btn" data-target="s-add-people">Add people</button>
+      <button class="flow-btn" data-target="s-group-detail">Lviv Trip</button>
+      <button class="flow-btn" data-target="s-group-settings">Settings</button>
+    </div>
+    <div class="proto-divider"></div>
+    <div class="proto-group">
+      <span class="proto-label">Pay / settle</span>
+      <button class="flow-btn" data-target="s-apt-detail">Apt detail</button>
+      <button class="flow-btn" data-target="s-pay-select">Pay method</button>
+      <button class="flow-btn" data-target="s-pay-processing">Processing</button>
+      <button class="flow-btn" data-target="s-pay-success">Done</button>
+      <button class="flow-btn" data-target="s-settle-cash">Mark as cash</button>
+      <button class="flow-btn" data-target="s-settle-cash-person">Cash (Dima)</button>
+      <button class="flow-btn" data-target="s-settle-cash-done">Cash done</button>
+      <button class="flow-btn" data-target="s-recurring">Recurring</button>
+    </div>
+    <div class="proto-divider"></div>
+    <div class="proto-group">
+      <span class="proto-label">Alex POV</span>
+      <button class="flow-btn" data-target="s-alex-request">Request</button>
+      <button class="flow-btn" data-target="s-alex-details">Details</button>
+      <button class="flow-btn" data-target="s-alex-dispute">Dispute</button>
+      <button class="flow-btn" data-target="s-alex-dispute-sent">Disputed</button>
+      <button class="flow-btn" data-target="s-alex-pay">Pay</button>
+      <button class="flow-btn" data-target="s-alex-done">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════ iPHONE ════════════════════════ -->
+<div class="iphone">
+  <div class="di">
+    <div class="di-sensor"></div>
+    <div class="di-cam"></div>
+    <div class="di-sensor"></div>
+  </div>
+  <div class="iphone-screen" id="root"></div>
+</div>
+
+<!-- ════════════════════════ TEMPLATES ════════════════════════ -->
+<!-- We render screens into #root via JS templates for maintainability. -->
+
+<script src="icons.js"></script>
+<script>
+  window.SCREENS = {};
+  // ── Status bar (light text on dark bg) ──
+  window.sbar = function(){
+    return `<div class="sb">
+      <span class="sb-time">9:41</span>
+      <div class="sb-right">${icon('signal')}${icon('wifi')}${icon('battery')}</div>
+    </div>`;
+  };
+  // ── Tab bar with active state ──
+  window.tabbar = function(active){
+    const items = [
+      { id:'home',     lbl:'Home',     ic: active==='home'    ? 'homeF'    : 'home',    target:'s-home' },
+      { id:'activity', lbl:'Activity', ic: active==='activity'? 'bellF'    : 'bell',    target:'s-notifications' },
+      { id:'fab',      lbl:'',         ic: null,                                        target:'s-add-amount' },
+      { id:'groups',   lbl:'Groups',   ic: active==='groups'  ? 'groupsF'  : 'groups',  target:'s-groups-list' },
+      { id:'profile',  lbl:'You',      ic: active==='profile' ? 'profileF' : 'profile', target:'s-profile' },
+    ];
+    return `<div class="tab">${items.map(it=>{
+      if(it.id==='fab'){
+        return `<div class="tab-fab-wrap" data-go="${it.target}">
+          <div class="tab-fab">${icon('plus')}</div>
+        </div>`;
+      }
+      return `<div class="tab-item ${active===it.id?'active':''}" data-go="${it.target}">
+        ${icon(it.ic)}
+        <span class="tab-lbl">${it.lbl}</span>
+      </div>`;
+    }).join('')}</div>`;
+  };
+</script>
+<script src="screens/onboarding.js"></script>
+<script src="screens/home.js"></script>
+<script src="screens/expense.js"></script>
+<script src="screens/add-expense.js"></script>
+<script src="screens/groups.js"></script>
+<script src="screens/pay.js"></script>
+<script src="screens/alex.js"></script>
+<script src="screens/profile.js"></script>
+<script>
+  // ── Render all screens into #root ──
+  document.getElementById('root').innerHTML = Object.entries(SCREENS).map(
+    ([id,html]) => `<div class="screen ${id==='s-splash'?'active':''}" id="${id}">${html}</div>`
+  ).join('');
+
+  // ── Navigation ──
+  function go(target){
+    document.querySelectorAll('.screen.active').forEach(s=>s.classList.remove('active'));
+    const el = document.getElementById(target);
+    if(el) el.classList.add('active');
+    document.querySelectorAll('.flow-btn').forEach(b=>{
+      b.classList.toggle('active', b.dataset.target===target);
+    });
+    // Scroll the active screen to top
+    const scroll = el && el.querySelector('.scroll');
+    if(scroll) scroll.scrollTop = 0;
+  }
+  window.go = go;
+
+  // ── Event delegation ──
+  document.addEventListener('click', e=>{
+    const target = e.target.closest('[data-go]');
+    if(target){ go(target.dataset.go); return; }
+    const btn = e.target.closest('.flow-btn[data-target]');
+    if(btn){ go(btn.dataset.target); }
+  });
+
+  // ── Run any per-screen init ──
+  if(window.afterRender) afterRender();
+</script>
+</body>
+</html>
